@@ -1,0 +1,28 @@
+name: NSE Stock Alert Bot
+
+on:
+  schedule:
+    # Runs every 30 mins between 9:00 AM and 3:30 PM IST (3:30 - 10:00 UTC), Mon-Fri
+    - cron: '0,30 3-10 * * 1-5'
+  workflow_dispatch: # Lets you click "Run workflow" manually anytime!
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run NSE Alert Scanner
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+        run: python nse_alert_bot.py
