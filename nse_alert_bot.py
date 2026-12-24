@@ -11,7 +11,7 @@ SHEET_URL = os.environ["SHEET_URL"]
 GCP_JSON = json.loads(os.environ["GCP_SERVICE_ACCOUNT"])
 
 # 1. Connect to Google Sheets Database (split with + so URLs stay intact)
-scopes = ["https://www." + "https://googleapis.com"]
+scopes = ["/".join(["https:", "", "www.googleapis.com", "auth", "spreadsheets.readonly"])]
 creds = Credentials.from_service_account_info(GCP_JSON, scopes=scopes)
 gc = gspread.authorize(creds)
 sheet = gc.open_by_url(SHEET_URL).worksheet("watchlist")
@@ -20,7 +20,7 @@ sheet = gc.open_by_url(SHEET_URL).worksheet("watchlist")
 records = sheet.get_all_records()
 
 def send_telegram_alert(message):
-    url = "https://api." + "telegram.org/bot" + BOT_TOKEN + "/sendMessage"
+    url = "/".join(["https:", "", "api.telegram.org", "bot" + BOT_TOKEN, "sendMessage"])
     payload = {"chat_id": CHAT_ID, "text": message, "parse_mode": "Markdown"}
     res = requests.post(url, json=payload)
     print("Telegram reply:", res.status_code, res.text)
