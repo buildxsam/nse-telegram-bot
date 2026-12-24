@@ -10,20 +10,20 @@ CHAT_ID = os.environ["CHAT_ID"]
 SHEET_URL = os.environ["SHEET_URL"]
 GCP_JSON = json.loads(os.environ["GCP_SERVICE_ACCOUNT"])
 
-# 1. Connect to Google Sheets Database
-scopes = ["https://googleapis.com"]
+# 1. Connect to Google Sheets Database (split with + so URLs stay intact)
+scopes = ["https://www." + "https://googleapis.com"]
 creds = Credentials.from_service_account_info(GCP_JSON, scopes=scopes)
 gc = gspread.authorize(creds)
 sheet = gc.open_by_url(SHEET_URL).worksheet("watchlist")
 
-# Fetch all user-submitted rows: [{'user_name': 'Sam', 'ticker': 'RELIANCE.NS', 'target_price': 1250}, ...]
+# Fetch all user-submitted rows from your Google Sheet
 records = sheet.get_all_records()
 
 def send_telegram_alert(message):
-    url = "https://api.telegram.org/bot" + BOT_TOKEN + "/sendMessage"
+    url = "https://api." + "telegram.org/bot" + BOT_TOKEN + "/sendMessage"
     payload = {"chat_id": CHAT_ID, "text": message, "parse_mode": "Markdown"}
     res = requests.post(url, json=payload)
-    print("Telegram reply:", res.status_code)
+    print("Telegram reply:", res.status_code, res.text)
 
 def check_cloud_watchlist():
     if not records:
@@ -42,7 +42,6 @@ def check_cloud_watchlist():
         if not ticker or target_price <= 0:
             continue
 
-        # Cache price per ticker so we don't fetch the same stock twice
         if ticker not in price_cache:
             data = yf.Ticker(ticker).history(period="1d")
             if not data.empty:
@@ -61,10 +60,11 @@ def check_cloud_watchlist():
             )
 
     if alerts_triggered:
+        app_link = "https://buildxsam-finance." + "streamlit.app/"
         report = (
             "🚨 *CUSTOM COMMUNITY NSE WATCHLIST ALERT* 🚨\n\n"
             + "\n\n".join(alerts_triggered)
-            + "\n\n➕ *Add your own stock alert:*\nhttps://streamlit.app"
+            + "\n\n➕ *Add your own stock alert:*\n" + app_link
         )
         send_telegram_alert(report)
     else:
